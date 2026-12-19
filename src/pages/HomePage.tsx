@@ -49,6 +49,9 @@ import { CallLimitModal } from '../components/CallLimitModal';
 import { AdInterstitialModal } from '../components/AdInterstitialModal';
 import { StoryViewerModal } from '../components/StoryViewerModal';
 import { AdsterraBanner } from '../components/AdsterraBanner';
+import { AdsterraMediumBanner } from '../components/AdsterraMediumBanner';
+import { NativeDiscoveryAd } from '../components/NativeDiscoveryAd';
+import { DesktopAdRail } from '../components/DesktopAdRail';
 import { useCallLimit } from '../hooks/useCallLimit';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 
@@ -626,8 +629,9 @@ export const HomePage: React.FC = () => {
           onSearchClick={() => setSearchModalOpen(true)}
         />
 
-        <main className="flex-1 relative">
-          {/* Subtle Ambient Burgundy Depth Glow */}
+        <div className="flex-1 flex items-start min-w-0">
+          <main className="flex-1 min-w-0 relative">
+            {/* Subtle Ambient Burgundy Depth Glow */}
           <div
             className="absolute top-0 inset-x-0 h-[520px] pointer-events-none bg-discovery-glow overflow-hidden"
             aria-hidden="true"
@@ -767,6 +771,12 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           </section>
+
+          {/* 300x250 Below-Hero Advertisement (Between Hero & People Worth Discovering) */}
+          <AdsterraMediumBanner
+            slotName="hero_below_300x250"
+            placementKey="heroBanner"
+          />
 
           {/* ==================================================
               2. CANDIDATE CAROUSEL ("People Worth Discovering")
@@ -1069,9 +1079,6 @@ export const HomePage: React.FC = () => {
               )}
             </div>
 
-            {/* Preserved Network Banner (320x50) */}
-            <AdsterraBanner slotName="profile_inline" />
-
             {/* Profile Discovery Grid: 2-col on mobile (>=360px), 1-col at 320px, 3-4 col desktop */}
             {loading ? (
               <div className="py-12 sm:py-16 text-center space-y-3">
@@ -1095,24 +1102,39 @@ export const HomePage: React.FC = () => {
                   Clear All Filters
                 </button>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 min-[390px]:gap-3 sm:gap-5 lg:gap-6 pt-3 sm:pt-4">
-                {filteredProfiles.map((profile) => (
-                  <ProfileCard
-                    key={profile.id}
-                    profile={profile}
-                    isActive={isProfileActive(profile)}
-                    onOpenContact={(p) => setContactProfile(p)}
-                    onOpenMessage={(p) => {
-                      setMessageSource('candidate_card');
-                      setMessageProfile(p);
-                    }}
-                    onOpenVideoCall={(p) => handleInitiateCall(p, 'candidate_card')}
-                    onOpenStory={(p) => setStoryProfile(p)}
-                  />
-                ))}
-              </div>
-            )}
+            ) : (() => {
+              const splitIndex =
+                filteredProfiles.length > 8
+                  ? 8
+                  : filteredProfiles.length >= 6
+                  ? 4
+                  : -1;
+              const firstGroup = splitIndex > 0 ? filteredProfiles.slice(0, splitIndex) : filteredProfiles;
+              const secondGroup = splitIndex > 0 ? filteredProfiles.slice(splitIndex) : [];
+
+              const renderCard = (profile: Profile) => (
+                <ProfileCard
+                  key={profile.id}
+                  profile={profile}
+                  isActive={isProfileActive(profile)}
+                  onOpenContact={(p) => setContactProfile(p)}
+                  onOpenMessage={(p) => {
+                    setMessageSource('candidate_card');
+                    setMessageProfile(p);
+                  }}
+                  onOpenVideoCall={(p) => handleInitiateCall(p, 'candidate_card')}
+                  onOpenStory={(p) => setStoryProfile(p)}
+                />
+              );
+
+              return (
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 min-[390px]:gap-3 sm:gap-5 lg:gap-6 pt-3 sm:pt-4">
+                  {firstGroup.map(renderCard)}
+                  {splitIndex > 0 && <NativeDiscoveryAd />}
+                  {secondGroup.map(renderCard)}
+                </div>
+              );
+            })()}
           </section>
 
           {/* ==================================================
@@ -1464,9 +1486,13 @@ export const HomePage: React.FC = () => {
           </section>
         </main>
 
+        {/* Desktop Right-Side Sponsor Rail (renders only on >= 1440px screens) */}
+        <DesktopAdRail />
+        </div>
+
         {/* Preserved Footer Banner */}
         <div className="max-w-7xl mx-auto px-3 min-[390px]:px-4 sm:px-6 lg:px-8 my-4 sm:my-6 w-full">
-          <AdsterraBanner slotName="footer" />
+          <AdsterraBanner slotName="footer" placementKey="footerBanner" lazy />
         </div>
 
         <Footer sidebarLayout />

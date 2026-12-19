@@ -116,6 +116,7 @@ export async function fetchPublicAdvertising(): Promise<AdvertisingSettings> {
               popunder: json.data.ads?.popunder ?? false,
               socialBar: json.data.ads?.socialBar ?? false,
               banner: json.data.ads?.banner ?? false,
+              ...(json.data.ads?.placements ? { placements: json.data.ads.placements } : {}),
             }
           };
           lastAdFetchTime = Date.now();

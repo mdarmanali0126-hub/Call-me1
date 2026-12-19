@@ -307,7 +307,15 @@ export const INITIAL_ADVERTISING_SETTINGS: AdvertisingSettings = {
   ads: {
     popunder: true,
     socialBar: true,
-    banner: true
+    banner: true,
+    placements: {
+      heroBanner: true,
+      discoveryNative: true,
+      desktopRail: true,
+      profileBanner: true,
+      footerBanner: true,
+      storyBanner: true
+    }
   },
   updatedAt: new Date().toISOString()
 };

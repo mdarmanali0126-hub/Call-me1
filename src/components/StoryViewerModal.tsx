@@ -344,7 +344,12 @@ export const StoryViewerModal: React.FC<StoryViewerModalProps> = ({
 
             {/* Adsterra Story Sponsor Banner */}
             <div className="pointer-events-auto">
-              <AdsterraBanner slotName="story_sponsor" className="!my-2" />
+              <AdsterraBanner
+                slotName="story_sponsor"
+                placementKey="storyBanner"
+                lazy={false}
+                className="!my-2"
+              />
             </div>
 
             {/* CTA button inside slide */}

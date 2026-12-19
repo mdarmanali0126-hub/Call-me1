@@ -32,7 +32,13 @@ import {
   Layout
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { Profile, AdvertisingSettings, AnalyticsSummary, DEFAULT_AVATAR_PLACEHOLDER } from '../types';
+import {
+  Profile,
+  AdvertisingSettings,
+  AnalyticsSummary,
+  AdPlacementKey,
+  DEFAULT_AVATAR_PLACEHOLDER
+} from '../types';
 import {
   fetchProfilesFromFirestore,
   deleteProfileFromFirestore,
@@ -586,7 +592,8 @@ export const AdminDashboardPage: React.FC = () => {
                           ads: {
                             popunder: !currentVal,
                             socialBar: adSettings.ads?.socialBar ?? false,
-                            banner: adSettings.ads?.banner ?? false
+                            banner: adSettings.ads?.banner ?? false,
+                            ...(adSettings.ads?.placements ? { placements: adSettings.ads.placements } : {})
                           }
                         });
                       }}
@@ -642,7 +649,8 @@ export const AdminDashboardPage: React.FC = () => {
                           ads: {
                             popunder: adSettings.ads?.popunder ?? false,
                             socialBar: !currentVal,
-                            banner: adSettings.ads?.banner ?? false
+                            banner: adSettings.ads?.banner ?? false,
+                            ...(adSettings.ads?.placements ? { placements: adSettings.ads.placements } : {})
                           }
                         });
                       }}
@@ -698,7 +706,8 @@ export const AdminDashboardPage: React.FC = () => {
                           ads: {
                             popunder: adSettings.ads?.popunder ?? false,
                             socialBar: adSettings.ads?.socialBar ?? false,
-                            banner: !currentVal
+                            banner: !currentVal,
+                            ...(adSettings.ads?.placements ? { placements: adSettings.ads.placements } : {})
                           }
                         });
                       }}
@@ -711,6 +720,69 @@ export const AdminDashboardPage: React.FC = () => {
                       <span>{adSettings.ads?.banner ? 'Enabled [ON]' : 'Disabled [OFF]'}</span>
                     </button>
                   </div>
+                </div>
+              </div>
+
+              {/* Placement-Level Controls (Backward-Compatible Optional Flags) */}
+              <div className="pt-5 border-t border-slate-800/80 space-y-4">
+                <div>
+                  <h5 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    Placement Controls
+                  </h5>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Fine-tune individual placement visibility. Banner placements also respect the master Banner (320x50) switch above.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {(
+                    [
+                      { key: 'heroBanner', label: 'Below Hero Banner', desc: 'Between Hero and People Worth Discovering' },
+                      { key: 'discoveryNative', label: 'Discovery Feed Native Ad', desc: 'Inline sponsor card between profile groups' },
+                      { key: 'desktopRail', label: 'Desktop Right Rail', desc: 'Sticky sponsor rail on 1440px+ screens' },
+                      { key: 'profileBanner', label: 'Profile Page Banner', desc: 'Below candidate details on profile pages' },
+                      { key: 'footerBanner', label: 'Footer Banner', desc: 'Above footer on homepage & profiles' },
+                      { key: 'storyBanner', label: 'Story Modal Banner', desc: 'Inside candidate story viewer slides' },
+                    ] as Array<{ key: AdPlacementKey; label: string; desc: string }>
+                  ).map((item) => {
+                    const isSlotEnabled = adSettings.ads?.placements?.[item.key] !== false;
+                    return (
+                      <div
+                        key={item.key}
+                        className="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-white truncate">{item.label}</p>
+                          <p className="text-[11px] text-slate-400 truncate">{item.desc}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const currentPlacements = adSettings.ads?.placements || {};
+                            setAdSettings({
+                              ...adSettings,
+                              ads: {
+                                popunder: adSettings.ads?.popunder ?? false,
+                                socialBar: adSettings.ads?.socialBar ?? false,
+                                banner: adSettings.ads?.banner ?? false,
+                                placements: {
+                                  ...currentPlacements,
+                                  [item.key]: !isSlotEnabled,
+                                },
+                              },
+                            });
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition-colors cursor-pointer ${
+                            isSlotEnabled
+                              ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                              : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                          }`}
+                        >
+                          {isSlotEnabled ? 'ON' : 'OFF'}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

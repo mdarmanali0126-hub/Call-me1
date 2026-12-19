@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { resetAllowanceAfterAd } from '../lib/callLimit';
 import { logEvent } from '../lib/analytics';
+import { fetchPublicAdvertising } from '../lib/api';
 
 interface AdInterstitialModalProps {
   isOpen: boolean;
@@ -18,7 +19,23 @@ export const AdInterstitialModal: React.FC<AdInterstitialModalProps> = ({
 }) => {
   const [secondsRemaining, setSecondsRemaining] = useState<number>(AD_DURATION_SECONDS);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
+  const [bannerEnabled, setBannerEnabled] = useState<boolean>(true);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let isMounted = true;
+    fetchPublicAdvertising()
+      .then((settings) => {
+        if (isMounted && settings?.ads) {
+          setBannerEnabled(!!settings.ads.banner);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -84,10 +101,10 @@ export const AdInterstitialModal: React.FC<AdInterstitialModalProps> = ({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.22, ease: 'easeOut' }}
-            className="relative w-full max-w-lg bg-zinc-950 rounded-3xl border border-white/10 shadow-[0_0_60px_rgba(244,63,94,0.22)] p-5 sm:p-7 text-white overflow-hidden space-y-5"
+            className="relative w-full max-w-lg bg-zinc-950 rounded-3xl border border-white/10 shadow-[0_0_60px_rgba(244,63,94,0.22)] p-3.5 sm:p-7 text-white overflow-hidden space-y-4 sm:space-y-5"
           >
             {/* Header: Label + Countdown Timer */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3.5 sm:pb-4">
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75" />
@@ -122,31 +139,35 @@ export const AdInterstitialModal: React.FC<AdInterstitialModalProps> = ({
             </div>
 
             {/* Sponsor Ad Area */}
-            <div className="w-full min-h-[180px] sm:min-h-[220px] rounded-2xl bg-zinc-900/90 border border-white/10 p-4 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <div className="w-full min-h-[160px] sm:min-h-[210px] rounded-2xl bg-zinc-900/90 border border-white/10 p-2.5 sm:p-4 flex flex-col items-center justify-center text-center relative overflow-hidden">
               {/* Actual Project Adsterra Ad Unit */}
-              <div className="w-full flex flex-col items-center justify-center">
-                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-2 select-none">
-                  Sponsored Partner
+              {bannerEnabled && (
+                <div className="w-full flex flex-col items-center justify-center">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-2 select-none">
+                    Sponsored Partner
+                  </div>
+                  <div className="w-[320px] max-w-full h-[50px] min-h-[50px] flex items-center justify-center bg-black/40 rounded-lg border border-white/5 overflow-hidden">
+                    <iframe
+                      title="Sponsor Network Ad"
+                      width={320}
+                      height={50}
+                      style={{
+                        width: '320px',
+                        height: '50px',
+                        maxWidth: '100%',
+                        border: 'none',
+                        display: 'block',
+                        overflow: 'hidden',
+                      }}
+                      scrolling="no"
+                      src="/adsterra.html"
+                    />
+                  </div>
                 </div>
-                <div className="w-[320px] max-w-full min-h-[50px] flex items-center justify-center bg-black/40 rounded-xl border border-white/5 p-1">
-                  <iframe
-                    title="Sponsor Network Ad"
-                    width={320}
-                    height={50}
-                    style={{
-                      width: '320px',
-                      height: '50px',
-                      maxWidth: '100%',
-                      border: 'none',
-                    }}
-                    scrolling="no"
-                    src="/adsterra.html"
-                  />
-                </div>
-              </div>
+              )}
 
               {/* Sponsor Message Information */}
-              <div className="mt-4 pt-3 border-t border-white/5 text-center max-w-xs space-y-1">
+              <div className={`${bannerEnabled ? 'mt-4 pt-3 border-t border-white/5' : ''} text-center max-w-xs space-y-1`}>
                 <p className="text-xs text-slate-300 font-medium">
                   Supporting verified matrimonial discovery
                 </p>

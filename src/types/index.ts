@@ -72,10 +72,21 @@ export interface AdSlot {
   badgeText?: string;
 }
 
+export type AdPlacementKey =
+  | 'heroBanner'
+  | 'discoveryNative'
+  | 'desktopRail'
+  | 'profileBanner'
+  | 'footerBanner'
+  | 'storyBanner';
+
+export type AdPlacementSettings = Record<AdPlacementKey, boolean>;
+
 export interface NetworkAdSettings {
   popunder: boolean;
   socialBar: boolean;
   banner: boolean;
+  placements?: Partial<AdPlacementSettings>;
 }
 
 export interface AdvertisingSettings {

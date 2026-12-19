@@ -200,6 +200,7 @@ export async function fetchAdSettingsFromFirestore(): Promise<AdvertisingSetting
           popunder: data.ads?.popunder ?? false,
           socialBar: data.ads?.socialBar ?? false,
           banner: data.ads?.banner ?? false,
+          ...(data.ads?.placements ? { placements: data.ads.placements } : {}),
         }
       };
     }

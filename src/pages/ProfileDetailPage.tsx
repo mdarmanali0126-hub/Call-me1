@@ -519,7 +519,7 @@ export const ProfileDetailPage: React.FC = () => {
           </div>
 
           {/* Network Banner (320x50) */}
-          <AdsterraBanner slotName="profile_inline" />
+          <AdsterraBanner slotName="profile_inline" placementKey="profileBanner" lazy />
 
           {/* Gallery if present */}
           {profile.gallery && profile.gallery.filter(Boolean).length > 0 && (
@@ -602,7 +602,7 @@ export const ProfileDetailPage: React.FC = () => {
       </main>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6 w-full">
-        <AdsterraBanner slotName="footer" />
+        <AdsterraBanner slotName="footer" placementKey="footerBanner" lazy />
       </div>
 
       <Footer />
