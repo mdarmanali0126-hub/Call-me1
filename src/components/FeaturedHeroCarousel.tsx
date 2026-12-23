@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { Profile, DEFAULT_AVATAR_PLACEHOLDER, isProfileActive } from '../types';
 import { logCarouselInteraction } from '../lib/analytics';
+import { getProfileVideoConfig } from '../lib/profileVideo';
+import { SpotlightProfileVideo } from './SpotlightProfileVideo';
 
 interface FeaturedHeroCarouselProps {
   profiles: Profile[];
@@ -39,7 +41,7 @@ export const FeaturedHeroCarousel: React.FC<FeaturedHeroCarouselProps> = ({
     const published = profiles.filter((p) => isProfileActive(p) && Boolean(p.fullName?.trim()));
     if (published.length === 0) return [];
 
-    const withImages = published.filter((p) => Boolean(p.image?.trim()));
+    const withImages = published.filter((p) => Boolean(p.image?.trim() || p.videoUrl?.trim()));
     const pool = withImages.length > 0 ? withImages : published;
 
     const featured = pool.filter((p) => p.featured);
@@ -135,6 +137,8 @@ export const FeaturedHeroCarousel: React.FC<FeaturedHeroCarouselProps> = ({
   }
 
   const isActive = isProfileActive(currentProfile);
+  const videoConfig = getProfileVideoConfig(currentProfile);
+  const posterImage = currentProfile.image || DEFAULT_AVATAR_PLACEHOLDER;
   // Keep pagination dot strip compact on mobile if directory grows large
   const maxVisibleDots = 7;
   const dotIndices =
@@ -175,21 +179,29 @@ export const FeaturedHeroCarousel: React.FC<FeaturedHeroCarouselProps> = ({
           className="block relative aspect-[16/15] sm:aspect-[4/5] w-full overflow-hidden bg-[#08080A]"
           aria-label={`View candidate profile for ${currentProfile.fullName}`}
         >
-          <AnimatePresence mode="sync" initial={false}>
-            <motion.img
-              key={currentProfile.id}
-              src={currentProfile.image || DEFAULT_AVATAR_PLACEHOLDER}
+          {videoConfig.enabled ? (
+            <SpotlightProfileVideo
+              key={`${currentProfile.id}::${videoConfig.url}`}
+              src={videoConfig.url}
               alt={currentProfile.fullName}
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
-              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.99 }}
-              transition={{ duration: shouldReduceMotion ? 0.15 : 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500 ease-out"
             />
-          </AnimatePresence>
+          ) : (
+            <AnimatePresence mode="sync" initial={false}>
+              <motion.img
+                key={currentProfile.id}
+                src={posterImage}
+                alt={currentProfile.fullName}
+                loading="eager"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.99 }}
+                transition={{ duration: shouldReduceMotion ? 0.15 : 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+              />
+            </AnimatePresence>
+          )}
 
           {/* Measured Dark Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-[#08080A] via-[#08080A]/30 to-black/20 pointer-events-none z-10" />

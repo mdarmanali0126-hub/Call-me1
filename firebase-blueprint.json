@@ -68,6 +68,27 @@
         "featured": {
           "type": "boolean"
         },
+        "videoUrl": {
+          "type": "string",
+          "description": "Optional HTTPS direct MP4 URL for homepage spotlight playback",
+          "maxLength": 2000
+        },
+        "videoEnabled": {
+          "type": "boolean",
+          "description": "Whether the homepage spotlight profile video is enabled"
+        },
+        "videoAutoplay": {
+          "type": "boolean",
+          "description": "Whether the homepage spotlight video attempts muted autoplay"
+        },
+        "videoMuted": {
+          "type": "boolean",
+          "description": "Whether the homepage spotlight video is muted by default"
+        },
+        "videoLoop": {
+          "type": "boolean",
+          "description": "Whether the homepage spotlight video loops continuously"
+        },
         "views": {
           "type": "number"
         },

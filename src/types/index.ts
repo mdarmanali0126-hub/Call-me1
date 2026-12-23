@@ -48,6 +48,11 @@ export interface Profile {
   views: number;
   story: ProfileStory;
   callVideoUrl?: string;
+  videoUrl?: string;
+  videoEnabled?: boolean;
+  videoAutoplay?: boolean;
+  videoMuted?: boolean;
+  videoLoop?: boolean;
   tags: string[];
   religion?: string;
   height?: string;

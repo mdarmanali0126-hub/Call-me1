@@ -12,7 +12,10 @@ import {
   Sparkles,
   CheckCircle2,
   AlertCircle,
-  Eye
+  Eye,
+  Video,
+  Play,
+  Trash2
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { Profile,DEFAULT_AVATAR_PLACEHOLDER } from '../types';
@@ -22,6 +25,7 @@ import {
   deleteProfileFromFirestore
 } from '../lib/firestoreService';
 import { syncProfileToServer } from '../lib/api';
+import { validateProfileVideoUrl } from '../lib/profileVideo';
 
 const SAMPLE_PORTRAITS = [
   'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1000&q=80',
@@ -42,6 +46,8 @@ export const AdminProfileEditPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
+  const [showVideoPreview, setShowVideoPreview] = useState(false);
+  const [videoPreviewStatus, setVideoPreviewStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
 
   // Profile form state
   const [profile, setProfile] = useState<Profile>({
@@ -69,6 +75,7 @@ export const AdminProfileEditPage: React.FC = () => {
     published: true,
     featured: false,
     callVideoUrl: '',
+    videoUrl: '',
     views: 0,
     tags: ['Family-Oriented', 'Career-Focused'],
     religion: '',
@@ -92,7 +99,10 @@ export const AdminProfileEditPage: React.FC = () => {
       fetchProfilesFromFirestore(false).then((list) => {
         const found = list.find((p) => p.id === id);
         if (found) {
-          setProfile(found);
+          setProfile({
+            ...found,
+            videoUrl: found.videoUrl || '',
+          });
         } else {
           setError('Profile not found.');
         }
@@ -116,6 +126,12 @@ export const AdminProfileEditPage: React.FC = () => {
       return;
     }
 
+    const videoValidation = validateProfileVideoUrl(profile.videoUrl || '');
+    if (!videoValidation.valid) {
+      setError(videoValidation.error || 'Please provide a valid HTTPS MP4 Profile Video URL.');
+      return;
+    }
+
     setSaving(true);
     setError(null);
 
@@ -132,7 +148,13 @@ export const AdminProfileEditPage: React.FC = () => {
         ? Math.round(parsedAge) 
         : (parsedAge > 80 ? 80 : (parsedAge < 18 && parsedAge > 0 ? 18 : 28));
 
-      const updatedProfile = { ...profile, slug: generatedSlug, age: safeAge };
+      const normalizedVideoUrl = videoValidation.normalizedUrl;
+      const updatedProfile: Profile = {
+        ...profile,
+        slug: generatedSlug,
+        age: safeAge,
+        videoUrl: normalizedVideoUrl,
+      };
       const dataToSave = {
         ...updatedProfile,
         id: profileId,
@@ -479,6 +501,161 @@ export const AdminProfileEditPage: React.FC = () => {
                 </div>
               )}
             </div>
+
+            {/* Profile Video Management (Homepage Spotlight MP4) */}
+            {(() => {
+              const rawVideoUrl = profile.videoUrl || '';
+              const trimmedVideoUrl = rawVideoUrl.trim();
+              const validation = validateProfileVideoUrl(rawVideoUrl);
+              const posterPreview =
+                profile.image && profile.image.trim() !== '' ? profile.image : DEFAULT_AVATAR_PLACEHOLDER;
+
+              let statusLabel = 'Video missing';
+              let statusClass = 'bg-slate-800 text-slate-300 border-slate-700';
+              if (videoPreviewStatus === 'error' || (trimmedVideoUrl && !validation.valid)) {
+                statusLabel = 'Video failed to load';
+                statusClass = 'bg-rose-500/15 text-rose-300 border-rose-500/35';
+              } else if (trimmedVideoUrl && validation.valid) {
+                statusLabel = 'Video configured';
+                statusClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+              }
+
+              return (
+                <div className="pt-4 border-t border-slate-800 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Video className="w-4 h-4 text-rose-500 shrink-0" />
+                      <label htmlFor="profile-video-url" className="block text-slate-200 font-semibold text-sm">
+                        Profile Video URL (Homepage Spotlight)
+                      </label>
+                    </div>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusClass}`}>
+                      {statusLabel}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      id="profile-video-url"
+                      type="url"
+                      value={rawVideoUrl}
+                      onChange={(e) => {
+                        setProfile({ ...profile, videoUrl: e.target.value });
+                        setVideoPreviewStatus('idle');
+                        setShowVideoPreview(false);
+                      }}
+                      placeholder="https://cdn.example.com/profile-intro.mp4"
+                      className="flex-1 min-w-0 px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white font-mono outline-none focus:border-rose-500"
+                    />
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={!trimmedVideoUrl || !validation.valid}
+                        onClick={() => {
+                          if (!showVideoPreview) {
+                            setVideoPreviewStatus('loading');
+                            setShowVideoPreview(true);
+                          } else {
+                            setShowVideoPreview(false);
+                          }
+                        }}
+                        className="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <Play className="w-3.5 h-3.5" />
+                        <span>{showVideoPreview ? 'Hide Preview' : 'Preview Video'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!trimmedVideoUrl}
+                        onClick={() => {
+                          setProfile({
+                            ...profile,
+                            videoUrl: '',
+                          });
+                          setShowVideoPreview(false);
+                          setVideoPreviewStatus('idle');
+                        }}
+                        className="px-3.5 py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900/70 border border-rose-800/60 text-rose-200 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove Video</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Validation Feedback */}
+                  {trimmedVideoUrl && !validation.valid && (
+                    <p className="text-xs text-rose-300 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{validation.error}</span>
+                    </p>
+                  )}
+                  {trimmedVideoUrl && validation.valid && validation.warning && (
+                    <p className="text-xs text-amber-300 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{validation.warning}</span>
+                    </p>
+                  )}
+                  {videoPreviewStatus === 'error' && (
+                    <p className="text-xs text-rose-300 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        Unable to load this video in the browser (check CORS headers, 403/404 status, network access, or MP4 H.264 codec compatibility). The homepage will automatically fall back to the portrait image.
+                      </span>
+                    </p>
+                  )}
+                  {videoPreviewStatus === 'loaded' && (
+                    <p className="text-xs text-emerald-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>Preview loaded successfully. Remember to save the profile to persist changes.</span>
+                    </p>
+                  )}
+
+                  {/* Inline On-Demand Video Preview */}
+                  {showVideoPreview && trimmedVideoUrl && validation.valid && (
+                    <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3 flex flex-col sm:flex-row gap-4 items-center">
+                      <div className="w-40 aspect-[4/5] rounded-xl overflow-hidden bg-black border border-slate-800 shrink-0 relative">
+                        <video
+                          key={validation.normalizedUrl}
+                          src={validation.normalizedUrl}
+                          controls
+                          autoPlay
+                          playsInline
+                          preload="metadata"
+                          muted
+                          loop
+                          onLoadedData={() => setVideoPreviewStatus('loaded')}
+                          onError={() => setVideoPreviewStatus('error')}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                      <div className="text-xs text-slate-400 space-y-1.5 min-w-0">
+                        <p className="text-slate-200 font-semibold">Profile Card Preview (4:5 aspect)</p>
+                        <p>
+                          Video-only playback using <code className="text-slate-300">object-fit: cover</code> with muted inline looping.
+                        </p>
+                        <p>
+                          Status: {videoPreviewStatus === 'loading' ? 'Loading video metadata…' : videoPreviewStatus === 'loaded' ? 'Playable' : videoPreviewStatus === 'error' ? 'Failed to load' : 'Ready'}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Video-First Notice */}
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-900/40 border border-slate-800/80 text-xs text-slate-400">
+                    <img
+                      src={posterPreview}
+                      alt="Default profile image when no video URL is set"
+                      referrerPolicy="no-referrer"
+                      className="w-9 h-11 rounded-lg object-cover object-top border border-slate-700 shrink-0"
+                    />
+                    <p className="leading-relaxed">
+                      <span className="text-slate-200 font-semibold">Video-Only Playback:</span> When a valid HTTPS MP4 URL is saved, cards display only the looping muted video (no old profile image underneath). Removing the URL restores this portrait image.
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Bio */}
             <div className="pt-3 border-t border-slate-800">

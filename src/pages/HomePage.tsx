@@ -52,6 +52,7 @@ import { AdsterraBanner } from '../components/AdsterraBanner';
 import { AdsterraMediumBanner } from '../components/AdsterraMediumBanner';
 import { NativeDiscoveryAd } from '../components/NativeDiscoveryAd';
 import { DesktopAdRail } from '../components/DesktopAdRail';
+import { ProfileMediaThumbnail } from '../components/ProfileMediaThumbnail';
 import { useCallLimit } from '../hooks/useCallLimit';
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed';
 
@@ -892,12 +893,14 @@ export const HomePage: React.FC = () => {
                           className="flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 w-[68px] sm:w-[82px] cursor-pointer group snap-align-start outline-none"
                         >
                           <div className="relative p-[2px] rounded-full bg-gradient-to-tr from-[#FF2878] via-[#B446C7] to-[#8B5CF6] group-hover:scale-[1.04] group-active:scale-[0.97] transition-transform duration-200 shrink-0">
-                            <img
-                              src={p.image || DEFAULT_AVATAR_PLACEHOLDER}
+                            <ProfileMediaThumbnail
+                              profile={p}
                               alt={p.fullName}
-                              referrerPolicy="no-referrer"
-                              draggable={false}
-                              className="w-[62px] h-[62px] sm:w-[74px] sm:h-[74px] rounded-full object-cover object-top border-2 border-[#08080A] bg-[#111114] shrink-0"
+                              compact
+                              loading="lazy"
+                              className="relative w-[62px] h-[62px] sm:w-[74px] sm:h-[74px] rounded-full overflow-hidden border-2 border-[#08080A] bg-[#111114] shrink-0"
+                              imgClassName="w-full h-full object-cover object-top"
+                              videoClassName="w-full h-full object-cover object-top pointer-events-none"
                             />
 
                             {/* Published & Approved Active Indicator */}
@@ -1215,12 +1218,12 @@ export const HomePage: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
                   {/* Spotlight Portrait Image */}
                   <div className="md:col-span-5 relative aspect-[4/5] md:aspect-auto md:min-h-[380px] bg-[#08080A]">
-                    <img
-                      src={spotlightProfile.image || DEFAULT_AVATAR_PLACEHOLDER}
+                    <ProfileMediaThumbnail
+                      profile={spotlightProfile}
                       alt={spotlightProfile.fullName}
                       loading="lazy"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-top"
+                      className="relative w-full h-full overflow-hidden bg-[#08080A]"
+                      imgClassName="w-full h-full object-cover object-top"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#111114] md:from-transparent via-transparent to-black/25 pointer-events-none" />
 

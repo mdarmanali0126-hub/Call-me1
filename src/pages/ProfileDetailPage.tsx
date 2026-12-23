@@ -34,6 +34,7 @@ import { CallLimitModal } from '../components/CallLimitModal';
 import { AdInterstitialModal } from '../components/AdInterstitialModal';
 import { StoryViewerModal } from '../components/StoryViewerModal';
 import { AdsterraBanner } from '../components/AdsterraBanner';
+import { ProfileMediaThumbnail } from '../components/ProfileMediaThumbnail';
 import { useCallLimit } from '../hooks/useCallLimit';
 
 export const ProfileDetailPage: React.FC = () => {
@@ -278,11 +279,13 @@ export const ProfileDetailPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12">
               {/* Left Column: Image & Media Gallery */}
               <div className="lg:col-span-5 relative bg-[#050811] min-h-[420px] lg:min-h-[540px] flex flex-col justify-end p-6 overflow-hidden">
-                <img
-                  src={profile.image || DEFAULT_AVATAR_PLACEHOLDER}
+                <ProfileMediaThumbnail
+                  profile={profile}
                   alt={profile.fullName}
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover"
+                  loading="eager"
+                  priorityBoost
+                  className="absolute inset-0 w-full h-full overflow-hidden bg-[#050811]"
+                  imgClassName="w-full h-full object-cover object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/30 to-black/20" />
 
@@ -564,12 +567,13 @@ export const ProfileDetailPage: React.FC = () => {
                   key={rel.id}
                   className="bg-[#090e1a]/95 rounded-3xl border border-amber-200/15 overflow-hidden shadow-md hover:shadow-xl transition-all group"
                 >
-                  <Link to={`/profile/${rel.slug}`} className="block relative aspect-[4/3] bg-[#050811]">
-                    <img
-                      src={rel.image || DEFAULT_AVATAR_PLACEHOLDER}
+                  <Link to={`/profile/${rel.slug}`} className="block relative aspect-[4/3] bg-[#050811] overflow-hidden">
+                    <ProfileMediaThumbnail
+                      profile={rel}
                       alt={rel.fullName}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                      className="relative w-full h-full overflow-hidden bg-[#050811]"
+                      imgClassName="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#050811]/80 text-amber-100 border border-white/10 backdrop-blur-md">
                       {rel.age} yrs

@@ -10,7 +10,8 @@ import {
   ArrowRight,
   User,
 } from 'lucide-react';
-import { Profile, DEFAULT_AVATAR_PLACEHOLDER, isProfileActive } from '../types';
+import { Profile, isProfileActive } from '../types';
+import { ProfileMediaThumbnail } from './ProfileMediaThumbnail';
 
 interface ProfileCardProps {
   profile: Profile;
@@ -49,13 +50,12 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({
         className="block relative aspect-[4/5] w-full overflow-hidden bg-[#08080A] cursor-pointer"
         aria-label={`View ${displayName}'s full profile`}
       >
-        <img
-          src={profile.image || DEFAULT_AVATAR_PLACEHOLDER}
+        <ProfileMediaThumbnail
+          profile={profile}
           alt={displayName}
           loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+          className="relative w-full h-full overflow-hidden bg-[#08080A]"
+          imgClassName="w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500 ease-out"
         />
 
         <span className="sr-only">
